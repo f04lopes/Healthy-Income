@@ -83,6 +83,7 @@ dialog{width:100%;max-width:30rem;margin:auto auto 0;border:1px solid var(--line
 dialog::backdrop{background:#0008}
 input,select,textarea{width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:.8rem;margin:.3rem 0}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+main#app{padding-bottom:7rem}
 </style></head><body><main id="app"></main>
 <dialog id="dlg"></dialog>
 <script>
@@ -119,7 +120,7 @@ function choose(){$("dlg").innerHTML=`<p>Choose the expenses to merge</p>${d.x.m
 let lay="";
 function layView(){d.lays=d.lays||[];return`<button data-go>‹ Back</button><h3>Layovers</h3>${d.lays.map((n,k)=>row(`lay="${k}"`,col(0),esc(n),f(d.x.reduce((t,e)=>t+(e.trip==n?e.a:0),0)))).join("")}<button class="wide solid" data-newlay>Add layover</button>`}
 function oneLay(){const mine=d.x.map((e,k)=>[e,k]).filter(([e])=>e.trip==lay);return`<button data-go>‹ Layovers</button><h3>${esc(lay)}</h3><div class="panel"><strong>${f(mine.reduce((t,[e])=>t+e.a,0))}</strong><small>All on credit card. New entries go into ${M[d.inc.length-1]}.</small></div><textarea id="lt" rows="4" placeholder="One per line: name, amount" aria-label="Layover expenses"></textarea><select id="lc" aria-label="Category">${C.map(c=>`<option ${c=="Meals outside Dubai"?"selected":""}>${c}</option>`).join("")}</select><p id="le" role="alert"></p><button class="wide solid" data-layadd>Add these</button>${mine.map(([e,k])=>row(`item="${k}"`,col(0),`${esc(e.n)}<small style="display:block">${e.t}, ${M[e.m]}</small>`,f(e.a))).join("")}`}
-function layAdd(){let bad=[],ok=0;$("lt").value.split("\n").filter(l=>l.trim()).forEach(l=>{const x=l.match(/^(.*?)[,\s]\s*(\d+([.,]\d{1,2})?)\s*$/);if(x&&P(x[2])>0){d.x.push({n:x[1].replace(/[<>&"]/g,"").replace(/,$/,"").trim()||lay,a:P(x[2]),t:$("lc").value,m:d.inc.length-1,card:true,trip:lay});ok++}else bad.push(l)});if(ok)save();if($("lt")){$("lt").value=bad.join("\n");if(bad.length)$("le").textContent="End each line with an amount, using a dot for decimals."}}
+function layAdd(){let bad=[],ok=0;$("lt").value.split("\n").filter(l=>l.trim()).forEach(l=>{const x=l.match(/^(.*?)(?:,\s+|\s+|,)(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:[.,]\d{1,2})?)\s*$/);if(x&&P(x[2])>0){d.x.push({n:x[1].replace(/[<>&"]/g,"").replace(/,$/,"").trim()||lay,a:P(x[2]),t:$("lc").value,m:d.inc.length-1,card:true,trip:lay});ok++}else bad.push(l)});if(ok)save();if($("lt")){$("lt").value=bad.join("\n");if(bad.length)$("le").textContent="End each line with an amount, using a dot for decimals."}}
 const sv=k=>+(d.saved||[])[k]||0;
 function monthPanel(){const goal=goalOf(m),spare=d.inc[m]-sum()-Math.max(goal,sv(m)),card=d.x.reduce((a,e)=>a+(e.m==m&&e.card?e.a:0),0),days=until(26);
 return`<div class="panel"><small>${spare<0?"Below your savings goal by":"Safe to spend after saving "+f(goal)}</small><strong class="${spare<0?"warn":""}">${f(Math.abs(spare))}</strong>${m==d.inc.length-1?`<div>${days>0?f(Math.max(spare,0)/days)+" a day for "+days+" days":""}</div>`:""}<div>On credit card: ${f(card)}</div><button data-view="savings">Savings goal ›</button><small style="display:block">Payslip in ${until(24)} days, payday in ${days} days</small></div>`}
@@ -189,6 +190,6 @@ const here={view,y:scrollY,x:document.querySelector(".strip")?.scrollLeft||0};
 if(s.month){m=+s.month;view="month"}else if(s.cat){cat=+s.cat;view="category"}else if(s.view)view=s.view;else return;
 stack.push(here);scrollTo(0,0);render(true)};
 const stack=[];sync();m=d.inc.length-1;render(true);
-function quick(){if(location.hash!="#add")return;m=d.inc.length-1;view="home";render();form();$("cc").checked=true}
+function quick(){if(location.hash!="#add")return;history.replaceState(null,"",location.pathname+location.search);$("dlg").close();stack.length=0;m=d.inc.length-1;view="home";render();form();$("cc").checked=true}
 addEventListener("hashchange",quick);quick();
 </script><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js")</script></body></html>
